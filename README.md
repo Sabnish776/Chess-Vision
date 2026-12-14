@@ -4,13 +4,16 @@ A complete Computer Vision and Deep Learning pipeline that takes a photo of a ph
 
 > 📖 **Deep Technical Architecture Guide:** For an in-depth breakdown of all Computer Vision concepts, Projective Geometry, YOLOv8 Multi-Pass Zoom, 3D-to-2D spatial grounding, and Stockfish UCI integration, read [CV_AND_PIPELINE_ARCHITECTURE.md](CV_AND_PIPELINE_ARCHITECTURE.md).
 
+![Chess-Vision Studio — AI Board Reconstruction & Stockfish Analysis](output/chessvision.png)
+*Chess-Vision Studio: Interactive 2D chessboard & Stockfish eval bar (left) alongside YOLOv8 multi-pass piece detection and corner calibration (right).*
+
 ---
 
 ## 📁 Project Structure
 
 ```text
 Chess-Vision/
-`├── .venv/                              # Python virtual environment (ignored in Git)
+├── .venv/                              # Python virtual environment (ignored in Git)
 ├── CV_AND_PIPELINE_ARCHITECTURE.md     # Technical deep-dive documentation
 ├── README.md                           # Project documentation
 ├── requirements.txt                    # All Python dependencies (CLI + Web Studio + YOLO)
@@ -33,6 +36,7 @@ Chess-Vision/
 ├── runs/detect/                        # Saved YOLO training, validation, and prediction outputs
 ├── test_images/                        # Sample chessboard photos (image1.png, test4.png, etc.)
 └── output/
+    ├── chessvision.png                 # Web Studio UI screenshot
     └── reconstructed_board.png         # Saved side-by-side overlay + 2D board comparison
 ```
 
