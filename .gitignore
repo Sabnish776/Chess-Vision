@@ -1,0 +1,22 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.cache
+
+# YOLO training, validation & prediction runs (keep models/*.pt)
+runs/
+yolov8n.pt
+
+# Large Stockfish binary (99 MB; server.py falls back to system `stockfish`)
+engine/stockfish/stockfish-linux-x86-64-universal
+engine/stockfish/*.exe
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

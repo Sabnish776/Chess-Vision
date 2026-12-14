@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess-Vision Studio & Position Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Global Top Bar -->
+  <header class="app-header">
+    <div class="logo-group">
+      <div class="logo-icon">♟</div>
+      <div class="logo-titles">
+        <h1>CHESS-VISION <span>STUDIO</span></h1>
+        <p class="subtitle">AI Board Reconstruction & Stockfish Analysis</p>
+      </div>
+    </div>
+    
+    <!-- Navbar External Analysis Links (Chess.com & Lichess) -->
+    <div class="nav-ext-links">
+      <a href="https://www.chess.com/analysis" target="_blank" id="navLinkChesscom" class="nav-ext-btn chesscom-btn" title="Open current position in Chess.com Analysis">
+        <span class="nav-btn-icon">♟</span>
+        <span class="nav-btn-text">Open in Chess.com ↗</span>
+      </a>
+      <a href="https://lichess.org/analysis" target="_blank" id="navLinkLichess" class="nav-ext-btn lichess-btn" title="Open current position in Lichess Analysis">
+        <span class="nav-btn-icon">♞</span>
+        <span class="nav-btn-text">Open in Lichess ↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Grid Workspace (Left: 2D Board & Eval, Right: Analysis Studio & Vision Upload) -->
+  <main class="workspace-grid">
+    
+    <!-- LEFT PANEL: 2D Chess Board & Stockfish Evaluation (Matching Screenshot) -->
+    <section class="panel board-panel">
+      
+      <!-- Top player info banner (Black) -->
+      <div class="player-banner top-player">
+        <div class="player-avatar black-avatar" title="Black">♟</div>
+        <div class="player-info">
+          <span class="player-name">Black</span>
+          <div class="captured-pieces" id="blackCapturedPieces"></div>
+          <span class="material-advantage" id="blackAdvantage"></span>
+        </div>
+        <div class="player-settings-icon" title="Board Settings">⚙</div>
+      </div>
+
+      <!-- Chessboard Centerpiece with Vertical Eval Bar on Left -->
+      <div class="board-area">
+        
+        <!-- Stockfish Vertical Eval Bar (Far Left Edge) -->
+        <div class="eval-bar-container" id="evalBarContainer">
+          <div class="eval-bar-black" id="evalBarBlack"></div>
+          <div class="eval-bar-white" id="evalBarWhite"></div>
+          <div class="eval-score-label" id="evalScoreLabel">+0.0</div>
+        </div>
+
+        <!-- Interactive 8x8 Board Container -->
+        <div class="chess-board-wrapper">
+          <div class="chess-board" id="chessBoard"></div>
+          <svg class="board-arrow-overlay" id="boardArrowOverlay"></svg>
+        </div>
+      </div>
+
+      <!-- Bottom player info banner (White) -->
+      <div class="player-banner bottom-player">
+        <div class="player-avatar white-avatar" title="White">♙</div>
+        <div class="player-info">
+          <span class="player-name">White</span>
+          <div class="captured-pieces" id="whiteCapturedPieces"></div>
+          <span class="material-advantage" id="whiteAdvantage"></span>
+        </div>
+      </div>
+      
+    </section>
+
+    <!-- RIGHT PANEL: Analysis, Vision Upload & Position Setup -->
+    <section class="panel studio-panel">
+      
+      <!-- Top Studio Tabs (Analysis / Vision & Upload / Setup Position) -->
+      <div class="studio-tab-header">
+        <button class="studio-tab-btn active" data-tab="tabAnalysis" id="tabBtnAnalysis">
+          <span class="tab-icon">🔍</span>
+          <span>Analysis</span>
+        </button>
+        <button class="studio-tab-btn" data-tab="tabVision" id="tabBtnVision">
+          <span class="tab-icon">📷</span>
+          <span>Vision & Upload</span>
+        </button>
+        <button class="studio-tab-btn" data-tab="tabSetup" id="tabBtnSetup">
+          <span class="tab-icon">♟</span>
+          <span>Setup Board</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Real-Time Stockfish Analysis (Exact Match to User Screenshot) -->
+      <div class="tab-pane active" id="tabAnalysis">
+        
+        <!-- Engine Status & Switch Header -->
+        <div class="analysis-engine-header">
+          <div class="analysis-switch-group">
+            <label class="switch-toggle">
+              <input type="checkbox" id="toggleEngineLive" checked>
+              <span class="switch-slider"></span>
+            </label>
+            <span class="switch-label">Analysis</span>
+            <button class="engine-opt-btn" id="btnEngineOpts" title="Analysis Options">•••</button>
+          </div>
+          
+          <div class="engine-meta-info">
+            <span class="depth-text" id="engineDepthTag">depth=18 | Stockfish 17</span>
+            <button class="engine-settings-icon" title="Engine Settings">⚙</button>
+          </div>
+        </div>
+
+        <!-- Engine Lines List (Top 3 PV Lines matching Screenshot) -->
+        <div class="engine-lines-container" id="engineLinesList">
+          <div class="engine-line-row">
+            <span class="engine-score-pill">+0.30</span>
+            <span class="engine-line-text">Calculating best engine moves...</span>
+            <span class="line-chevron">▼</span>
+          </div>
+        </div>
+
+        <!-- Best Move Quick Play Banner -->
+        <div class="best-move-banner" id="bestMoveRow">
+          <span class="best-move-tag">Best Move:</span>
+          <span class="best-move-san" id="bestMoveSan">Analyzing...</span>
+          <button class="btn btn-xs btn-outline" id="btnPlayBestMove">Play Move</button>
+        </div>
+
+        <!-- Position & Player Info Headers -->
+        <div class="position-info-card">
+          <div class="position-title-row" id="btnJumpToSetup" title="Click to edit pieces">
+            <div class="pos-title-left">
+              <span class="pos-icon">📄</span>
+              <span class="pos-title-text">Custom Position</span>
+            </div>
+            <span class="pos-edit-icon" title="Edit Position">✎</span>
+          </div>
+          <div class="players-match-row">
+            <span class="players-names">White - Black *</span>
+            <span class="players-edit-icon">✎</span>
+          </div>
+        </div>
+
+        <!-- Live Move List / Notation Table (Exact Chess.com Style) -->
+        <div class="live-move-list-card">
+          <div class="move-list-header">
+            <span class="move-list-title">Live Move List</span>
+            <span class="move-count-badge" id="moveCountBadge">0 moves</span>
+          </div>
+          <div class="move-list-scroll-area" id="moveListContainer">
+            <div class="move-list-empty" id="moveListEmpty">No moves yet. Make a move on the board or load a PGN.</div>
+            <div class="move-list-table" id="moveListTable" style="display: none;"></div>
+          </div>
+        </div>
+
+        <!-- FEN Input Bar (with Quick Copy) -->
+        <div class="fen-quick-bar">
+          <label for="fenInput">FEN:</label>
+          <div class="fen-quick-wrapper">
+            <input type="text" id="fenInput" spellcheck="false" value="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
+            <button class="btn btn-sm btn-secondary" id="btnCopyFen" title="Copy FEN string">📋 Copy</button>
+          </div>
+        </div>
+
+        <!-- Sleek Move History Navigation (4 Large Buttons Matching Screenshot) -->
+        <div class="analysis-nav-bar">
+          <button class="nav-control-btn" id="btnNavStart" title="First Move [Home]" disabled>|◀</button>
+          <button class="nav-control-btn" id="btnNavPrev" title="Previous Move [Left Arrow]" disabled>◀</button>
+          <button class="nav-control-btn" id="btnNavNext" title="Next Move [Right Arrow]" disabled>▶</button>
+          <button class="nav-control-btn" id="btnNavEnd" title="Latest Move [End]" disabled>▶|</button>
+        </div>
+
+        <!-- Bottom Action Buttons Row (Matching Screenshot) -->
+        <div class="analysis-bottom-actions">
+          <button class="action-btn" id="btnActionNew" title="Reset Starting Board">
+            <span class="act-icon">🔍</span> New
+          </button>
+          <button class="action-btn" id="btnActionSave" title="Save FEN / PGN">
+            <span class="act-icon">💾</span> Save
+          </button>
+          <button class="action-btn" id="btnActionReview" title="Review Full Position">
+            <span class="act-icon">⭐</span> Review
+          </button>
+          <button class="action-btn icon-only" id="btnActionMore" title="More Options">•••</button>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: Computer Vision Image Upload & Calibration (Compact No-Scroll Layout) -->
+      <div class="tab-pane" id="tabVision">
+        
+        <!-- Compact Top Control Bar (Sample Select + Upload + Re-Detect) -->
+        <div class="vision-compact-topbar">
+          <div class="sample-picker-compact">
+            <label for="sampleSelect">Sample:</label>
+            <select id="sampleSelect">
+              <option value="" selected>Choose test photo...</option>
+              <option value="test7.png">test7.png (1600x1200)</option>
+              <option value="test4.png">test4.png (1600x1200)</option>
+              <option value="test8.png">test8.png (1600x1200)</option>
+              <option value="test3.png">test3.png (1600x1200)</option>
+              <option value="test.png">test.png (1600x1200)</option>
+              <option value="image1.png">image1.png (416x416)</option>
+              <option value="test6.png">test6.png (416x416)</option>
+            </select>
+          </div>
+
+          <label class="btn btn-sm btn-secondary upload-btn-compact" for="fileInput" title="Upload a chess board photo">
+            <span>📁 Upload</span>
+          </label>
+          <input type="file" id="fileInput" accept="image/*" class="file-input-hidden">
+
+          <button class="btn btn-sm btn-primary redetect-btn-compact" id="reDetectBtn" title="Run YOLO & board reconstruction">
+            <span>⚡ Re-Detect</span>
+          </button>
+        </div>
+
+        <!-- Detection Canvas & Draggable Overlay Container (Sized to fit screen) -->
+        <div class="detection-viewer-card" id="detectionViewerCard" title="Drag & drop any photo here">
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <canvas id="visionCanvas"></canvas>
+            <div id="calibrationLayer" class="calibration-layer">
+              <svg id="calibrationSvg" class="calibration-svg"></svg>
+            </div>
+            <div id="visionLoading" class="vision-loading hidden">
+              <div class="spinner"></div>
+              <span>Running Multi-Pass YOLO Inference...</span>
+            </div>
+          </div>
+
+          <!-- Calibration Banner -->
+          <div class="corner-status-banner" id="cornerBanner">
+            <span id="cornerBannerText">🎯 Drag 4 yellow handles or click the 4 corners: 1(a1), 2(a8), 3(h8), 4(h1)</span>
+            <div class="corner-banner-actions">
+              <button class="btn btn-xs btn-secondary" id="clickModeBtn" title="Sequentially click the 4 outer corners">🖱 Click 4 Points</button>
+              <button class="btn btn-xs btn-primary" id="saveCornersBtn">Apply Corners</button>
+              <button class="btn btn-xs btn-secondary" id="cancelCornersBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Vision Toolbar & Controls -->
+        <div class="vision-compact-toolbar">
+          <!-- Row 1: Pipeline Hotkey Toggles -->
+          <div class="toolbar-buttons-compact">
+            <button class="tool-btn active" id="btnToggleMultipass" title="Toggle Multi-Pass Zoom [M]">
+              <span class="key-badge">M</span> Multi-Zoom
+            </button>
+            <button class="tool-btn" id="btnToggleGrid" title="Toggle Perspective Grid Lines [G]">
+              <span class="key-badge">G</span> Grid
+            </button>
+            <button class="tool-btn" id="btnToggleInference" title="Toggle Inference Resolution [I]">
+              <span class="key-badge">I</span> <span id="lblInference">416</span>
+            </button>
+            <button class="tool-btn" id="btnCalibrateCorners" title="Calibrate 4 Outer Corners [C]">
+              <span class="key-badge">C</span> Calibrate
+            </button>
+            <button class="tool-btn" id="btnResetCorners" title="Reset Corners to Default [R]">
+              <span class="key-badge">R</span> Reset
+            </button>
+            <div class="zoom-btn-group">
+              <button class="tool-btn icon-only" id="btnZoomOut" title="Zoom Out Display [-]">-</button>
+              <span class="zoom-level-text" id="zoomLevelText">640px</span>
+              <button class="tool-btn icon-only" id="btnZoomIn" title="Zoom In Display [+]">+</button>
+            </div>
+          </div>
+
+          <!-- Row 2: Confidence Slider + Compact Inline Detection Stats -->
+          <div class="toolbar-bottom-compact">
+            <div class="slider-control-compact">
+              <label for="confSlider">Conf: <span id="confVal">0.15</span></label>
+              <input type="range" id="confSlider" min="0.05" max="0.60" step="0.05" value="0.15">
+            </div>
+
+            <!-- Inline Stats Badges (Replaces 70px tall grid) -->
+            <div class="detection-stats-strip" id="detectionStats">
+              <span class="stat-pill" title="Total Pieces Detected">Pieces: <strong id="statPieces">--</strong></span>
+              <span class="stat-pill white-pill" title="White Pieces">W: <strong id="statWhite">--</strong></span>
+              <span class="stat-pill black-pill" title="Black Pieces">B: <strong id="statBlack">--</strong></span>
+              <span class="stat-pill speed-pill" id="statSpeed" title="Inference Time">-- ms</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 3: Interactive Position Setup (Piece Palette, Castling, Turn, PGN) -->
+      <div class="tab-pane" id="tabSetup">
+        
+        <div class="setup-studio-card">
+          <!-- Piece Palette (Black row & White row) -->
+          <div class="piece-palette">
+            <div class="palette-row black-row">
+              <div class="palette-piece" data-piece="p" title="Black Pawn"><img src="/static/pieces/bP.svg" alt="p"></div>
+              <div class="palette-piece" data-piece="b" title="Black Bishop"><img src="/static/pieces/bB.svg" alt="b"></div>
+              <div class="palette-piece" data-piece="n" title="Black Knight"><img src="/static/pieces/bN.svg" alt="n"></div>
+              <div class="palette-piece" data-piece="r" title="Black Rook"><img src="/static/pieces/bR.svg" alt="r"></div>
+              <div class="palette-piece" data-piece="q" title="Black Queen"><img src="/static/pieces/bQ.svg" alt="q"></div>
+              <div class="palette-piece" data-piece="k" title="Black King"><img src="/static/pieces/bK.svg" alt="k"></div>
+            </div>
+            <div class="palette-row white-row">
+              <div class="palette-piece" data-piece="P" title="White Pawn"><img src="/static/pieces/wP.svg" alt="P"></div>
+              <div class="palette-piece" data-piece="B" title="White Bishop"><img src="/static/pieces/wB.svg" alt="B"></div>
+              <div class="palette-piece" data-piece="N" title="White Knight"><img src="/static/pieces/wN.svg" alt="N"></div>
+              <div class="palette-piece" data-piece="R" title="White Rook"><img src="/static/pieces/wR.svg" alt="R"></div>
+              <div class="palette-piece" data-piece="Q" title="White Queen"><img src="/static/pieces/wQ.svg" alt="Q"></div>
+              <div class="palette-piece" data-piece="K" title="White King"><img src="/static/pieces/wK.svg" alt="K"></div>
+            </div>
+            <div class="palette-hint">💡 Drag piece onto any square, or click to stamp. Right-click square to delete piece.</div>
+          </div>
+
+          <!-- Side to move & board actions -->
+          <div class="side-to-move-bar">
+            <div class="dropdown-wrapper">
+              <select id="sideToMoveSelect">
+                <option value="w">White to move</option>
+                <option value="b">Black to move</option>
+              </select>
+            </div>
+            <div class="quick-board-actions">
+              <button class="icon-btn" id="btnFlipTurn" title="Flip Side to Move">⇄</button>
+              <button class="icon-btn" id="btnResetInitial" title="Reset Standard Starting Board">↺</button>
+              <button class="icon-btn danger" id="btnClearBoard" title="Clear All Pieces">🗑</button>
+            </div>
+          </div>
+
+          <!-- Castling Rights Checkboxes -->
+          <div class="castling-rights-box">
+            <div class="castling-group">
+              <span class="group-title">White:</span>
+              <label><input type="checkbox" id="castlingWK" checked> (O-O)</label>
+              <label><input type="checkbox" id="castlingWQ" checked> (O-O-O)</label>
+            </div>
+            <div class="castling-group">
+              <span class="group-title">Black:</span>
+              <label><input type="checkbox" id="castlingBK" checked> (O-O)</label>
+              <label><input type="checkbox" id="castlingBQ" checked> (O-O-O)</label>
+            </div>
+          </div>
+
+          <!-- Custom FEN Load Control -->
+          <div class="fen-control-group">
+            <label for="fenInputSetup">Load Custom FEN:</label>
+            <div class="fen-quick-wrapper">
+              <input type="text" id="fenInputSetup" spellcheck="false" placeholder="Paste custom FEN string (e.g. 8/8/4k3/8/8/4K3/4P3/8 w - - 0 1)...">
+              <button class="btn btn-sm btn-primary" id="btnLoadFenSetup">Load FEN</button>
+            </div>
+          </div>
+
+          <!-- PGN Area -->
+          <div class="pgn-control-group">
+            <label for="pgnTextarea">Paste PGN / Sequence of Moves:</label>
+            <textarea id="pgnTextarea" rows="3" spellcheck="false" placeholder="Paste PGN here, e.g.:&#10;1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 ..."></textarea>
+            <button class="btn btn-load-primary" id="btnLoadPgn">Load PGN & Play Moves</button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toastNotification">FEN Copied to Clipboard!</div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

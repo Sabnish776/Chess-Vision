@@ -1,0 +1,12 @@
+train: train/images
+val: valid/images
+
+nc: 12
+names: ['black-bishop', 'black-king', 'black-knight', 'black-pawn', 'black-queen', 'black-rook', 'white-bishop', 'white-king', 'white-knight', 'white-pawn', 'white-queen', 'white-rook']
+
+roboflow:
+  workspace: sabnish-seetharaman-s-workspace
+  project: my-chess-board-krak2
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/sabnish-seetharaman-s-workspace/my-chess-board-krak2/dataset/2
